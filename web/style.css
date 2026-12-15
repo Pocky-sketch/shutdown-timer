@@ -1,0 +1,368 @@
+/* 定时关机 —— 现代 kawaii 粉主题（浅色 + 深色） */
+
+:root {
+  --font: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+
+  --bg-1: #fff8fb;
+  --bg-2: #ffe9f2;
+  --bg-glow: #ffdbea;
+  --card: #ffffff;
+  --text: #4a2b3b;
+  --text-2: #a47588;
+  --accent: #f27ba6;
+  --accent-2: #e65c92;
+  --accent-soft: #ffe1ec;
+  --ring-track: #ffddea;
+  --ring-1: #ffa8c9;
+  --ring-2: #ef6fa3;
+  --warn: #e8a45a;
+  --alert: #f06a8a;
+  --shadow: 0 14px 32px rgba(233, 88, 143, 0.16);
+  --shadow-sm: 0 6px 16px rgba(233, 88, 143, 0.10);
+  --btn-shadow: 0 10px 22px rgba(232, 93, 148, 0.30);
+}
+
+html[data-theme="dark"] {
+  --bg-1: #1c1620;
+  --bg-2: #2a1d2a;
+  --bg-glow: #3a2437;
+  --card: #2e2333;
+  --text: #f7e8f0;
+  --text-2: #b79aac;
+  --accent: #f08fb4;
+  --accent-2: #d96a98;
+  --accent-soft: #3e2a3c;
+  --ring-track: #3b2b39;
+  --ring-1: #f29bbc;
+  --ring-2: #d86a98;
+  --warn: #e8b26a;
+  --alert: #ff8fa6;
+  --shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.25);
+  --btn-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* 环形进度随阶段换色 */
+html[data-mode="postpone"] { --ring-1: #ffd08f; --ring-2: #f0a050; }
+html[data-mode="grace"]    { --ring-1: #ff9aae; --ring-2: #f0567a; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff8fb;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% -12%, var(--bg-glow), transparent 62%),
+    linear-gradient(170deg, var(--bg-1), var(--bg-2));
+}
+
+/* ───────── 标题栏 ───────── */
+.titlebar {
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 8px; }
+
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.brand-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.tb-buttons { display: flex; gap: 4px; }
+
+.tb-btn {
+  width: 30px; height: 30px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tb-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.tb-btn.close:hover { background: #f45c7a; color: #fff; }
+
+/* ───────── 内容区 ───────── */
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 22px 16px;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+.ring-track { fill: none; stroke: var(--ring-track); stroke-width: 11; }
+
+.ring-fill {
+  fill: none;
+  stroke: url(#gradRing);
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s linear, stroke 0.3s;
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ring-time {
+  font-size: 33px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ring-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--text-2);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  min-height: 18px;
+}
+
+/* ───────── 预设 ───────── */
+.chips { width: 100%; display: flex; gap: 6px; }
+
+.chip {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: var(--card);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip:hover { color: var(--accent); }
+.chip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ───────── 时/分输入 ───────── */
+.time-input { display: flex; gap: 12px; align-items: center; }
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.field-label { font-size: 12px; color: var(--text-2); margin: 0 4px 0 6px; }
+
+.field input {
+  width: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.field input:disabled { opacity: 0.55; }
+
+.step {
+  width: 26px; height: 26px;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.step:hover { background: var(--accent); color: #fff; }
+.step:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ───────── 动作分段（关机/重启/睡眠） ───────── */
+.segmented {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.seg {
+  flex: 1;
+  padding: 9px 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.seg.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(232, 93, 148, 0.28);
+}
+
+.seg:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ───────── 使用中保护开关 ───────── */
+.toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.toggle-row.disabled { opacity: 0.6; cursor: not-allowed; }
+
+.toggle-text { display: flex; flex-direction: column; gap: 2px; }
+.toggle-title { font-size: 13px; font-weight: 600; }
+.toggle-sub { font-size: 11px; color: var(--text-2); }
+
+.toggle-row input { display: none; }
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px; height: 24px;
+  border-radius: 12px;
+  background: var(--ring-track);
+  transition: background 0.25s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s;
+}
+
+.toggle-row input:checked + .switch {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.toggle-row input:checked + .switch::after { transform: translateX(18px); }
+
+/* ───────── 主按钮 ───────── */
+.actions { width: 100%; display: flex; gap: 10px; margin-top: 2px; }
+
+.btn {
+  flex: 1;
+  height: 46px;
+  border: none;
+  border-radius: 15px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: var(--btn-shadow);
+}
+
+.btn.primary:active:not(:disabled) { transform: scale(0.985); }
+.btn.primary:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+
+.btn.ghost { background: var(--card); color: var(--accent); box-shadow: var(--shadow-sm); }
+.btn.ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ───────── 状态提示 ───────── */
+.msg {
+  margin: 0;
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.msg:empty { display: none; }
+.msg[data-level="alert"] { color: var(--alert); }
+.msg[data-level="warn"] { color: var(--warn); }
+.msg[data-level="active"] { color: var(--accent); }

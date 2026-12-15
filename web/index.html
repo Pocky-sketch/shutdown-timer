@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-mode="idle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>定时关机</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">定时关机</span>
+      </div>
+      <div class="tb-buttons">
+        <button id="btn-theme" class="tb-btn" title="主题：跟随系统">☁</button>
+        <button id="btn-min" class="tb-btn" title="最小化到托盘">—</button>
+        <button id="btn-close" class="tb-btn close" title="退出（保留定时）">✕</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="ring-wrap">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--ring-1)"/>
+              <stop offset="100%" stop-color="var(--ring-2)"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="120" cy="120" r="104"></circle>
+          <circle class="ring-fill" id="ring-fill" cx="120" cy="120" r="104"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-time" id="ring-time">00:30:00</div>
+          <div class="ring-label" id="ring-label">定时时长</div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint"></p>
+
+      <div class="chips" id="chips">
+        <button class="chip" data-h="0" data-m="15">15 分</button>
+        <button class="chip" data-h="0" data-m="30">30 分</button>
+        <button class="chip" data-h="1" data-m="0">1 小时</button>
+        <button class="chip" data-h="2" data-m="0">2 小时</button>
+        <button class="chip" data-h="3" data-m="0">3 小时</button>
+      </div>
+
+      <div class="time-input">
+        <div class="field">
+          <span class="field-label">时</span>
+          <button class="step" data-field="hours" data-d="-1" aria-label="小时减一">−</button>
+          <input id="hours" type="number" min="0" max="23" value="0">
+          <button class="step" data-field="hours" data-d="1" aria-label="小时加一">＋</button>
+        </div>
+        <div class="field">
+          <span class="field-label">分</span>
+          <button class="step" data-field="minutes" data-d="-1" aria-label="分钟减一">−</button>
+          <input id="minutes" type="number" min="0" max="59" value="30">
+          <button class="step" data-field="minutes" data-d="1" aria-label="分钟加一">＋</button>
+        </div>
+      </div>
+
+      <div class="segmented" id="action-seg">
+        <button class="seg on" data-action="shutdown">关机</button>
+        <button class="seg" data-action="restart">重启</button>
+        <button class="seg" data-action="sleep">睡眠</button>
+      </div>
+
+      <label class="toggle-row" id="protect-row">
+        <span class="toggle-text">
+          <span class="toggle-title">使用中保护</span>
+          <span class="toggle-sub">正在用电脑就不关机，空闲才关</span>
+        </span>
+        <input type="checkbox" id="protect" checked>
+        <span class="switch"></span>
+      </label>
+
+      <div class="actions">
+        <button id="btn-start" class="btn primary">开始计时</button>
+        <button id="btn-cancel" class="btn ghost" disabled>取消关机</button>
+      </div>
+
+      <p class="msg" id="msg" data-level="idle"></p>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
